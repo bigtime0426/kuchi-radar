@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>口字法 v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F9FC;
+  --card:#FFFFFF;
+  --card2:#F2F5FA;
+  --line:rgba(0,0,0,0.06);
+  --line2:rgba(0,0,0,0.11);
+  --accent:#2563EB;--accent-l:#EEF4FF;--accent-d:#1D4ED8;
+  --buy:#166534;--buy-l:#F0FDF4;--buy-b:#86EFAC;
+  --sell:#991B1B;--sell-l:#FEF2F2;--sell-b:#FCA5A5;
+  --blue:#1D4ED8;--blue-l:#EFF6FF;--blue-b:#93C5FD;
+  --red:#B91C1C;--red-l:#FFF1F1;--red-b:#FCA5A5;
+  --hold:#374151;--hold-l:#F9FAFB;--hold-b:#D1D5DB;
+  --gold:#92400E;--gold-l:#FFFBEB;--gold-b:#FCD34D;
+  --text:#111827;--text2:#374151;--text3:#6B7280;
+  --shadow:0 1px 8px rgba(0,0,0,0.06);
+  --shadow2:0 4px 18px rgba(0,0,0,0.10);
+  --r:16px;
+  --fh:'Oswald',sans-serif;
+  --fb:'Noto Sans TC',sans-serif;
+  --fm:'Share Tech Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:var(--fb);overflow-x:hidden}
+.wrap{max-width:480px;margin:0 auto;padding-bottom:92px;min-height:100vh}
+
+/* HEADER */
+.hdr{position:sticky;top:0;z-index:300;background:rgba(255,255,255,0.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--line2);padding:14px 18px 12px;box-shadow:0 1px 6px rgba(0,0,0,0.05)}
+.hdr-row{display:flex;align-items:center;gap:12px}
+.hdr-icon{width:46px;height:46px;background:var(--accent);border-radius:12px;display:grid;place-items:center;font-size:22px;flex-shrink:0;box-shadow:0 3px 10px rgba(37,99,235,0.28)}
+.hdr-text{flex:1}
+.hdr-title{font-family:var(--fh);font-size:25px;letter-spacing:2px;color:var(--accent);line-height:1.1}
+.hdr-sub{font-size:12px;color:var(--text3);margin-top:2px;letter-spacing:0.5px}
+.hdr-badge{font-family:var(--fm);font-size:14px;font-weight:700;color:var(--accent);background:var(--accent-l);border:1.5px solid rgba(37,99,235,0.18);padding:5px 13px;border-radius:20px}
+
+/* SUMMARY */
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line2);border-bottom:1.5px solid var(--line2)}
+.sc{background:var(--card);padding:12px 4px;text-align:center}
+.sv{font-family:var(--fm);font-size:24px;font-weight:700;line-height:1}
+.sl{font-size:11px;color:var(--text3);margin-top:4px;letter-spacing:0.5px}
+.cb{color:var(--buy)}.cs{color:var(--sell)}.co{color:var(--blue)}.ch{color:var(--hold)}
+
+/* VIEWS */
+.view{display:none}.view.active{display:block}
+
+/* LIST HEADER */
+.lhdr{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 8px}
+.lhdr-title{font-family:var(--fh);font-size:14px;letter-spacing:2px;color:var(--text3);text-transform:uppercase}
+.btn-add{display:flex;align-items:center;gap:6px;background:var(--accent);color:#fff;border:none;border-radius:24px;padding:10px 18px;font-size:15px;font-family:var(--fh);letter-spacing:1px;cursor:pointer;box-shadow:0 3px 10px rgba(37,99,235,0.28);transition:all 0.18s}
+.btn-add:active{background:var(--accent-d);transform:scale(0.96)}
+
+/* SORT */
+.sort-bar{display:flex;gap:7px;padding:2px 16px 12px;overflow-x:auto;scrollbar-width:none}
+.sort-bar::-webkit-scrollbar{display:none}
+.sb{flex-shrink:0;padding:7px 15px;border-radius:22px;font-size:13px;border:1.5px solid var(--line2);background:var(--card);color:var(--text3);cursor:pointer;letter-spacing:0.5px;transition:all 0.18s;font-family:var(--fb)}
+.sb.active{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+
+/* STOCK LIST */
+.slist{padding:0 14px}
+
+/* CARD */
+.card{background:var(--card);border:1.5px solid var(--line2);border-radius:var(--r);margin-bottom:13px;overflow:hidden;box-shadow:var(--shadow);transition:border-color 0.2s,box-shadow 0.2s}
+.card.s-buy{border-color:var(--buy-b);box-shadow:0 2px 12px rgba(22,101,52,0.09)}
+.card.s-sell{border-color:var(--sell-b);box-shadow:0 2px 12px rgba(153,27,27,0.09)}
+.card.s-breakout{border-color:var(--blue-b);box-shadow:0 2px 12px rgba(29,78,216,0.1)}
+.card.s-breakdown{border-color:var(--red-b);box-shadow:0 2px 12px rgba(185,28,28,0.1)}
+
+/* CARD HEADER — tap to expand */
+.card-hdr{display:flex;align-items:center;padding:14px 15px 10px;gap:10px;cursor:pointer;user-select:none}
+.c-code{font-family:var(--fm);font-size:13px;color:var(--text3);min-width:40px}
+.c-name{font-family:var(--fh);font-size:22px;letter-spacing:1px;flex:1;color:var(--text)}
+.c-price{font-family:var(--fm);font-size:22px;font-weight:700}
+.c-badge{font-size:12px;padding:4px 11px;border-radius:6px;font-weight:700;letter-spacing:1px;flex-shrink:0}
+.b-buy{background:var(--buy-l);color:var(--buy);border:1px solid var(--buy-b)}
+.b-sell{background:var(--sell-l);color:var(--sell);border:1px solid var(--sell-b)}
+.b-breakout{background:var(--blue-l);color:var(--blue);border:1px solid var(--blue-b)}
+.b-breakdown{background:var(--red-l);color:var(--red);border:1px solid var(--red-b)}
+.b-hold{background:var(--hold-l);color:var(--hold);border:1px solid var(--hold-b)}
+.b-none{background:var(--card2);color:var(--text3);border:1px solid var(--line2)}
+.c-arrow{font-size:13px;color:var(--text3);transition:transform 0.22s;margin-left:2px;flex-shrink:0}
+.card.open .c-arrow{transform:rotate(180deg)}
+
+/* QUICK ACTIONS — always visible below header */
+.card-quick{display:flex;align-items:center;gap:8px;padding:0 15px 12px}
+.qa-price-wrap{flex:1;display:flex;gap:6px}
+.qa-price{flex:1;background:var(--card2);border:1.5px solid var(--line2);border-radius:9px;padding:9px 11px;font-family:var(--fm);font-size:18px;color:var(--text);outline:none;transition:border-color 0.18s;min-width:0}
+.qa-price:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,0.1)}
+.qa-ok{padding:9px 13px;background:var(--accent);color:#fff;border:none;border-radius:9px;font-size:13px;font-family:var(--fh);cursor:pointer;letter-spacing:1px;white-space:nowrap}
+.qa-ok:active{background:var(--accent-d)}
+.qa-edit{width:40px;height:40px;background:var(--accent-l);border:1.5px solid rgba(37,99,235,0.2);border-radius:9px;display:grid;place-items:center;font-size:17px;cursor:pointer;flex-shrink:0;transition:all 0.15s}
+.qa-edit:active{background:#DBEAFE}
+.qa-del{width:40px;height:40px;background:var(--sell-l);border:1.5px solid var(--sell-b);border-radius:9px;display:grid;place-items:center;font-size:17px;cursor:pointer;flex-shrink:0;transition:all 0.15s}
+.qa-del:active{background:#FEE2E2}
+
+/* POSITION BAR */
+.pos-wrap{padding:0 15px 14px}
+.pos-track{height:9px;background:var(--card2);border-radius:9px;position:relative;overflow:visible}
+.pos-fill{position:absolute;left:0;top:0;height:100%;border-radius:9px;transition:width 0.35s}
+.pos-dot{position:absolute;top:50%;width:15px;height:15px;border-radius:50%;border:2.5px solid #fff;transform:translate(-50%,-50%);box-shadow:0 1px 5px rgba(0,0,0,0.16)}
+.pos-lbs{display:flex;justify-content:space-between;margin-top:7px}
+.pos-l{font-size:12px;color:var(--text3);font-family:var(--fm)}
+.pos-p{font-size:13px;font-weight:700;font-family:var(--fm);background:var(--card2);padding:2px 9px;border-radius:10px;color:var(--text2)}
+
+/* DETAIL (expandable) */
+.card-detail{display:none}
+.card.open .card-detail{display:block}
+.det-div{height:1px;background:var(--line);margin:0 15px 14px}
+
+/* CHART */
+.chart-pad{padding:0 15px 6px}
+.chart-box{height:124px;margin-bottom:8px}
+
+/* STATS */
+.stats{display:flex;gap:8px;padding:0 15px 12px}
+.chip{flex:1;background:var(--card2);border-radius:11px;padding:9px 8px;text-align:center}
+.chip-v{font-family:var(--fm);font-size:16px;color:var(--text);font-weight:700}
+.chip-l{font-size:11px;color:var(--text3);margin-top:3px;letter-spacing:0.5px}
+
+/* LEVELS GRID */
+.lvgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 15px 12px}
+.lvi{background:var(--card2);border-radius:10px;padding:10px 13px;display:flex;justify-content:space-between;align-items:center}
+.lvi-l{font-size:12px;color:var(--text3)}
+.lvi-v{font-family:var(--fm);font-size:16px;font-weight:700}
+.vbuy{color:var(--buy)}.vsell{color:var(--sell)}.vout{color:var(--blue)}.vdown{color:var(--red)}
+
+/* SIGNAL MSG */
+.smsg{margin:0 15px 14px;padding:13px 15px;border-radius:11px;display:flex;gap:12px;align-items:flex-start}
+.smsg-buy{background:var(--buy-l);border:1px solid var(--buy-b)}
+.smsg-sell{background:var(--sell-l);border:1px solid var(--sell-b)}
+.smsg-breakout{background:var(--blue-l);border:1px solid var(--blue-b)}
+.smsg-breakdown{background:var(--red-l);border:1px solid var(--red-b)}
+.smsg-hold{background:var(--hold-l);border:1px solid var(--hold-b)}
+.smsg-none{background:var(--card2);border:1px solid var(--line2)}
+.smsg-icon{font-size:24px;flex-shrink:0}
+.smsg-title{font-size:16px;font-weight:700;margin-bottom:4px}
+.smsg-sub{font-size:13px;color:var(--text2);line-height:1.75}
+
+/* ═══ COST ZERO CALCULATOR ═══ */
+.czero{margin:0 15px 16px;border-radius:12px;background:var(--gold-l);border:1.5px solid var(--gold-b);overflow:hidden}
+.czero-hdr{display:flex;align-items:center;gap:9px;padding:12px 14px 10px;cursor:pointer;user-select:none}
+.czero-icon{font-size:20px}
+.czero-title{font-family:var(--fh);font-size:16px;letter-spacing:1px;color:var(--gold);flex:1}
+.czero-arrow{font-size:12px;color:var(--gold);transition:transform 0.22s}
+.czero.open .czero-arrow{transform:rotate(180deg)}
+.czero-body{display:none;padding:0 14px 14px}
+.czero.open .czero-body{display:block}
+.cz-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.cz-field{display:flex;flex-direction:column;gap:5px}
+.cz-label{font-size:12px;color:var(--gold);font-weight:700;letter-spacing:0.5px}
+.cz-input{background:#fff;border:1.5px solid var(--gold-b);border-radius:8px;padding:9px 11px;font-family:var(--fm);font-size:18px;color:var(--text);outline:none;transition:border-color 0.18s;width:100%}
+.cz-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(146,64,14,0.1)}
+.cz-calc{width:100%;padding:11px;background:var(--gold);color:#fff;border:none;border-radius:9px;font-family:var(--fh);font-size:16px;letter-spacing:2px;cursor:pointer;margin-top:4px;transition:all 0.18s}
+.cz-calc:active{opacity:0.85;transform:scale(0.97)}
+.cz-result{margin-top:12px;background:#fff;border-radius:10px;border:1px solid var(--gold-b);overflow:hidden;display:none}
+.cz-result.show{display:block}
+.cz-res-hdr{background:var(--gold);color:#fff;padding:9px 13px;font-family:var(--fh);font-size:14px;letter-spacing:1px}
+.cz-res-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--gold-b)}
+.cz-res-cell{background:#fff;padding:10px 12px}
+.cz-res-label{font-size:11px;color:var(--text3);margin-bottom:3px;letter-spacing:0.5px}
+.cz-res-val{font-family:var(--fm);font-size:18px;font-weight:700;color:var(--text)}
+.cz-res-val.big{font-size:22px;color:var(--gold)}
+.cz-note{padding:10px 13px;font-size:12px;color:var(--text3);line-height:1.75;background:var(--gold-l)}
+
+/* MOVING STOP SECTION */
+.mstop{margin:0 15px 16px;background:var(--blue-l);border:1.5px solid var(--blue-b);border-radius:12px;overflow:hidden}
+.mstop-hdr{display:flex;align-items:center;gap:9px;padding:12px 14px 10px;cursor:pointer;user-select:none}
+.mstop-icon{font-size:20px}
+.mstop-title{font-family:var(--fh);font-size:16px;letter-spacing:1px;color:var(--blue);flex:1}
+.mstop-arrow{font-size:12px;color:var(--blue);transition:transform 0.22s}
+.mstop.open .mstop-arrow{transform:rotate(180deg)}
+.mstop-body{display:none;padding:0 14px 14px}
+.mstop.open .mstop-body{display:block}
+.ms-row{display:flex;gap:8px;margin-bottom:8px;align-items:flex-end}
+.ms-field{flex:1;display:flex;flex-direction:column;gap:5px}
+.ms-label{font-size:12px;color:var(--blue);font-weight:700;letter-spacing:0.5px}
+.ms-input{background:#fff;border:1.5px solid var(--blue-b);border-radius:8px;padding:9px 11px;font-family:var(--fm);font-size:18px;color:var(--text);outline:none;width:100%}
+.ms-input:focus{border-color:var(--blue)}
+.ms-calc{padding:11px 14px;background:var(--blue);color:#fff;border:none;border-radius:9px;font-family:var(--fh);font-size:15px;cursor:pointer;white-space:nowrap;height:44px}
+.ms-result{background:#fff;border-radius:10px;border:1px solid var(--blue-b);padding:12px 13px;margin-top:4px;display:none}
+.ms-result.show{display:block}
+.ms-res-title{font-size:12px;color:var(--text3);margin-bottom:4px;letter-spacing:0.5px}
+.ms-res-val{font-family:var(--fm);font-size:26px;font-weight:700;color:var(--blue)}
+.ms-res-note{font-size:12px;color:var(--text3);margin-top:6px;line-height:1.7}
+
+/* EMPTY */
+.empty{text-align:center;padding:70px 20px;color:var(--text3)}
+.empty-icon{font-size:54px;margin-bottom:16px;opacity:0.28}
+.empty-t{font-size:16px;line-height:2;letter-spacing:0.3px;color:var(--text3)}
+.empty-btn{margin-top:22px;display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;border:none;border-radius:24px;padding:13px 26px;font-size:16px;font-family:var(--fh);letter-spacing:1px;cursor:pointer;box-shadow:0 3px 10px rgba(37,99,235,0.28)}
+
+/* MODALS */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,0.42);z-index:500;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.22s}
+.ov.open{opacity:1;pointer-events:all}
+.modal{background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:480px;padding-bottom:36px;transform:translateY(50px);transition:transform 0.28s cubic-bezier(.22,.68,0,1.18);max-height:90vh;overflow-y:auto}
+.ov.open .modal{transform:translateY(0)}
+.m-handle{width:42px;height:4px;background:var(--line2);border-radius:4px;margin:12px auto 0}
+.m-top{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 14px}
+.m-title{font-family:var(--fh);font-size:22px;letter-spacing:2px;color:var(--text)}
+.m-close{width:34px;height:34px;border-radius:50%;background:var(--card2);border:none;font-size:18px;cursor:pointer;display:grid;place-items:center;color:var(--text3);transition:background 0.15s}
+.m-close:active{background:var(--line2)}
+.m-body{padding:0 20px}
+.mf{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.mf-label{font-size:13px;color:var(--text3);font-weight:700;letter-spacing:0.5px}
+.mf-input{background:var(--card2);border:1.5px solid var(--line2);border-radius:11px;padding:14px 15px;font-family:var(--fm);font-size:21px;color:var(--text);outline:none;width:100%;transition:border-color 0.18s}
+.mf-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,0.1)}
+.mf-input::placeholder{color:var(--text3);font-size:16px;font-family:var(--fb)}
+.m-r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m-r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.m-save{width:100%;padding:16px;background:var(--accent);color:#fff;font-family:var(--fh);font-size:18px;letter-spacing:3px;border:none;border-radius:12px;cursor:pointer;box-shadow:0 3px 12px rgba(37,99,235,0.26);transition:all 0.18s;margin-top:4px}
+.m-save:active{background:var(--accent-d);transform:scale(0.97)}
+.m-hint{font-size:12px;color:var(--text3);text-align:center;margin-top:10px;line-height:1.8}
+
+/* CONFIRM */
+.conf-ov{position:fixed;inset:0;background:rgba(0,0,0,0.48);z-index:600;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity 0.2s}
+.conf-ov.open{opacity:1;pointer-events:all}
+.conf-box{background:#fff;border-radius:18px;padding:28px 22px 22px;width:100%;max-width:320px;box-shadow:0 8px 40px rgba(0,0,0,0.16);transform:scale(0.9);transition:transform 0.25s cubic-bezier(.22,.68,0,1.2)}
+.conf-ov.open .conf-box{transform:scale(1)}
+.conf-icon{font-size:40px;text-align:center;margin-bottom:10px}
+.conf-title{font-size:20px;font-weight:700;text-align:center;margin-bottom:8px}
+.conf-sub{font-size:14px;color:var(--text3);text-align:center;line-height:1.7;margin-bottom:22px}
+.conf-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.conf-cancel{padding:13px;background:var(--card2);border:1.5px solid var(--line2);border-radius:10px;font-size:16px;cursor:pointer;font-family:var(--fb);color:var(--text)}
+.conf-ok{padding:13px;background:var(--sell);border:none;border-radius:10px;font-size:16px;cursor:pointer;font-family:var(--fb);color:#fff;font-weight:700}
+.conf-cancel:active{background:var(--line2)}
+.conf-ok:active{opacity:0.85}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,0.97);border-top:1px solid var(--line2);display:flex;z-index:200;max-width:480px;margin:0 auto;box-shadow:0 -2px 10px rgba(0,0,0,0.05)}
+.nb{flex:1;padding:12px 0 10px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;color:var(--text3);transition:color 0.15s;font-family:var(--fb)}
+.nb.active{color:var(--accent)}
+.nb-icon{font-size:22px}
+.nb-lbl{font-size:11px;letter-spacing:0.5px;font-weight:600}
+
+/* TOAST */
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--text);color:#fff;padding:12px 22px;border-radius:11px;font-size:15px;opacity:0;transition:all 0.28s;pointer-events:none;z-index:999;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,0.18)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* INFO PAGE */
+.info-pad{padding:14px 14px 0}
+.info-card{background:var(--card);border:1px solid var(--line2);border-radius:var(--r);padding:18px;margin-bottom:13px;box-shadow:var(--shadow)}
+.info-t{font-family:var(--fh);font-size:16px;letter-spacing:2px;color:var(--accent);margin-bottom:13px}
+.info-row{display:flex;gap:13px;padding:9px 0;border-bottom:1px solid var(--line)}
+.info-row:last-child{border-bottom:none}
+.info-bge{font-size:12px;padding:3px 10px;border-radius:5px;background:var(--accent-l);color:var(--accent);border:1px solid rgba(37,99,235,0.18);flex-shrink:0;height:fit-content;margin-top:2px;letter-spacing:1px;font-weight:700}
+.info-txt{font-size:14px;color:var(--text2);line-height:1.85}
+
+/* ── COST ZERO PROGRESS ── */
+.cz-progress{margin-bottom:12px;padding:12px 13px;background:#fff;border-radius:10px;border:1px solid var(--gold-b)}
+.czp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.czp-label{font-size:13px;color:var(--text3);font-weight:600;letter-spacing:0.5px}
+.czp-pct{font-family:var(--fm);font-size:16px;font-weight:700}
+.czp-track{height:10px;background:var(--card2);border-radius:10px;position:relative;overflow:visible}
+.czp-fill{position:absolute;left:0;top:0;height:100%;border-radius:10px;transition:width 0.4s}
+.czp-mark100{position:absolute;left:100%;top:-4px;width:2px;height:18px;background:rgba(0,0,0,0.15);transform:translateX(-50%)}
+.czp-sub{font-size:12px;color:var(--text3);font-family:var(--fm)}
+.czp-warn{margin-top:10px;padding:9px 11px;background:var(--gold-l);border:1px solid var(--gold-b);border-radius:8px;font-size:13px;color:var(--gold);line-height:1.75}
+.czp-ready{margin-top:10px;padding:9px 11px;background:var(--buy-l);border:1px solid var(--buy-b);border-radius:8px;font-size:13px;color:var(--buy);line-height:1.75;font-weight:600}
+.czero-ready-badge{font-size:11px;padding:3px 9px;border-radius:5px;background:var(--buy-l);color:var(--buy);border:1px solid var(--buy-b);font-weight:700;letter-spacing:0.5px;flex-shrink:0}
+.czero-wait-badge{font-size:11px;padding:3px 9px;border-radius:5px;background:var(--gold-l);color:var(--gold);border:1px solid var(--gold-b);font-weight:700;letter-spacing:0.5px;flex-shrink:0}
+.cz-divider{height:1px;background:var(--gold-b);margin:4px 0 12px;opacity:0.5}
+.cz-calc-dim{opacity:0.72;background:var(--hold)}
+.cz-warn-box{margin:10px 0;padding:10px 12px;background:#FFFBEB;border:1.5px solid var(--gold-b);border-radius:9px;font-size:13px;color:var(--gold);line-height:1.8}
+.cz-ideal{margin-top:10px;padding:9px 12px;background:var(--blue-l);border:1px solid var(--blue-b);border-radius:8px;font-size:13px;color:var(--blue);line-height:1.75}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-row">
+    <div class="hdr-icon">📦</div>
+    <div class="hdr-text">
+      <div class="hdr-title">口字法雷達</div>
+      <div class="hdr-sub">多股箱型比較 ＋ 翻倍成本歸零</div>
+    </div>
+    <div class="hdr-badge" id="hdr-count">0 檔</div>
+  </div>
+</div>
+
+<!-- SUMMARY BAR -->
+<div class="summary">
+  <div class="sc"><div class="sv cb" id="s-buy">0</div><div class="sl">買進區</div></div>
+  <div class="sc"><div class="sv cs" id="s-sell">0</div><div class="sl">賣出區</div></div>
+  <div class="sc"><div class="sv co" id="s-break">0</div><div class="sl">突破</div></div>
+  <div class="sc"><div class="sv ch" id="s-hold">0</div><div class="sl">觀察中</div></div>
+</div>
+
+<!-- MAIN VIEW -->
+<div class="view active" id="view-main">
+  <div class="lhdr">
+    <div class="lhdr-title">觀察清單</div>
+    <button class="btn-add" onclick="openAdd()">＋ 新增股票</button>
+  </div>
+  <div class="sort-bar">
+    <button class="sb active" onclick="setSort('signal')" data-s="signal">依訊號</button>
+    <button class="sb" onclick="setSort('code')" data-s="code">依代碼</button>
+    <button class="sb" onclick="setSort('range')" data-s="range">依振幅</button>
+    <button class="sb" onclick="setSort('pos')" data-s="pos">依位置%</button>
+  </div>
+  <div class="slist" id="slist">
+    <div class="empty" id="empty">
+      <div class="empty-icon">📡</div>
+      <div class="empty-t">尚無觀察股票<br>點下方按鈕開始加入</div>
+      <button class="empty-btn" onclick="openAdd()">＋ 新增第一檔</button>
+    </div>
+  </div>
+</div>
+
+<!-- INFO VIEW -->
+<div class="view" id="view-info">
+  <div class="info-pad" style="padding-bottom:20px">
+    <div style="font-family:var(--fh);font-size:13px;letter-spacing:2px;color:var(--text3);padding:14px 2px 10px;text-transform:uppercase;display:flex;align-items:center;gap:10px">說明<span style="flex:1;height:1px;background:var(--line2)"></span></div>
+    <div class="info-card">
+      <div class="info-t">📦 口字法基礎</div>
+      <div class="info-row"><div class="info-bge">箱頂</div><div class="info-txt">即壓力位，股價在此區間反覆遇阻，是賣壓集中的價格帶</div></div>
+      <div class="info-row"><div class="info-bge">箱底</div><div class="info-txt">即支撐位，股價跌到此區間有買盤接住，是買盤集中的價格帶</div></div>
+      <div class="info-row"><div class="info-bge">箱型</div><div class="info-txt">股價在箱頂與箱底之間反覆震盪，形成「口」字形態</div></div>
+    </div>
+    <div class="info-card">
+      <div class="info-t">🎯 操作訊號</div>
+      <div class="info-row"><div class="info-bge" style="background:var(--buy-l);color:var(--buy);border-color:var(--buy-b)">買進</div><div class="info-txt">靠近箱底（距箱底 6% 內），低買高賣的基本操作</div></div>
+      <div class="info-row"><div class="info-bge" style="background:var(--sell-l);color:var(--sell);border-color:var(--sell-b)">賣出</div><div class="info-txt">靠近箱頂（距箱頂 4% 內），考慮獲利了結，在壓力區先行出場</div></div>
+      <div class="info-row"><div class="info-bge" style="background:var(--blue-l);color:var(--blue);border-color:var(--blue-b)">突破</div><div class="info-txt">收盤站上箱頂 +1% 確認突破，可補回持股，等待新箱型形成</div></div>
+      <div class="info-row"><div class="info-bge" style="background:var(--red-l);color:var(--red);border-color:var(--red-b)">跌破</div><div class="info-txt">跌破箱底即嚴格停損賣出，避免損失擴大，不猶豫</div></div>
+    </div>
+    <div class="info-card" style="border-color:var(--gold-b)">
+      <div class="info-t" style="color:var(--gold)">💰 成本歸零法</div>
+      <div class="info-row"><div class="info-bge" style="background:var(--gold-l);color:var(--gold);border-color:var(--gold-b)">概念</div><div class="info-txt">突破後先賣出部分股數回收成本，剩餘股數等於「免費持有」，讓利潤自然奔跑</div></div>
+      <div class="info-row"><div class="info-bge" style="background:var(--gold-l);color:var(--gold);border-color:var(--gold-b)">公式</div><div class="info-txt">需賣出股數 ＝ 總成本 ÷ 目標賣出價格，剩餘股數免費續抱</div></div>
+      <div class="info-row"><div class="info-bge" style="background:var(--gold-l);color:var(--gold);border-color:var(--gold-b)">停利</div><div class="info-txt">成本歸零後，以「最新高點 × 92%」作為移動停利線，每創新高就上調</div></div>
+    </div>
+    <div class="info-card" style="border-color:rgba(180,83,9,0.2)">
+      <div class="info-t" style="color:#92400E">⚠️ 風險提示</div>
+      <div class="info-txt" style="font-size:14px;line-height:1.9">本 App 僅供技術分析參考，不構成任何投資建議。<br>股市有風險，投資需謹慎，操作前請自行評估風險承受能力。</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- wrap -->
+
+<!-- ADD/EDIT MODAL -->
+<div class="ov" id="modal-ov" onclick="ovClick(event)">
+  <div class="modal">
+    <div class="m-handle"></div>
+    <div class="m-top">
+      <div class="m-title" id="m-title">新增股票</div>
+      <button class="m-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="m-body">
+      <input type="hidden" id="edit-id">
+      <div class="m-r2">
+        <div class="mf"><div class="mf-label">股票代碼</div><input class="mf-input" type="text" id="m-code" placeholder="如 6239" maxlength="6" inputmode="text"></div>
+        <div class="mf"><div class="mf-label">股票名稱</div><input class="mf-input" type="text" id="m-name" placeholder="如 力成" maxlength="8"></div>
+      </div>
+      <div class="m-r3">
+        <div class="mf"><div class="mf-label">箱頂（壓力）</div><input class="mf-input" type="number" id="m-high" placeholder="高點" inputmode="decimal" step="0.1"></div>
+        <div class="mf"><div class="mf-label">箱底（支撐）</div><input class="mf-input" type="number" id="m-low" placeholder="低點" inputmode="decimal" step="0.1"></div>
+        <div class="mf"><div class="mf-label">現價（選填）</div><input class="mf-input" type="number" id="m-cur" placeholder="今日" inputmode="decimal" step="0.1"></div>
+      </div>
+      <button class="m-save" id="m-save-btn" onclick="saveStock()">儲存</button>
+      <div class="m-hint">箱頂箱底請依 K 線歷史高低點設定</div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="conf-ov" id="conf-ov">
+  <div class="conf-box">
+    <div class="conf-icon">🗑️</div>
+    <div class="conf-title">確認刪除？</div>
+    <div class="conf-sub" id="conf-sub">確定要移除這檔股票嗎？</div>
+    <div class="conf-btns">
+      <button class="conf-cancel" onclick="closeConf()">取消</button>
+      <button class="conf-ok" id="conf-ok">確認刪除</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <button class="nb active" id="nav-main" onclick="switchView('main')">
+    <span class="nb-icon">📡</span><span class="nb-lbl">雷達</span>
+  </button>
+  <button class="nb" id="nav-info" onclick="switchView('info')">
+    <span class="nb-icon">📖</span><span class="nb-lbl">說明</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── DATA ── */
+let stocks = JSON.parse(localStorage.getItem('msr_v4') || '[]');
+let sortMode = 'signal';
+const SORD = {breakdown:0,buy:1,sell:2,breakout:3,hold:4,none:5};
+
+/* ── CALC ── */
+function calc(s){
+  const h=s.high, l=s.low, c=s.current;
+  const r={
+    range:((h-l)/l*100).toFixed(1),
+    mid:((h+l)/2).toFixed(2),
+    buyHi:+(l*1.06).toFixed(2), buyLo:+(l*1.04).toFixed(2),
+    sellLo:+(h*0.96).toFixed(2), sellHi:+(h*0.98).toFixed(2),
+    breakout:+(h*1.01).toFixed(2), breakdown:+l.toFixed(2),
+    signal:'none', pos:null
+  };
+  if(c&&c>0){
+    r.pos = Math.max(0,Math.min(100,(c-l)/(h-l)*100)).toFixed(1);
+    if(c < l)              r.signal='breakdown';
+    else if(c <= r.buyHi)  r.signal='buy';
+    else if(c >= r.breakout) r.signal='breakout';
+    else if(c >= r.sellLo) r.signal='sell';
+    else                   r.signal='hold';
+  }
+  return r;
+}
+
+/* ── SIGNAL CONFIG ── */
+const SC={
+  buy:      {badge:'b-buy',       cls:'s-buy',       icon:'✅', title:'買進區間！可考慮進場',    col:'var(--buy)',   msg:'smsg-buy'},
+  sell:     {badge:'b-sell',      cls:'s-sell',      icon:'🔴', title:'賣出區間！考慮獲利了結',   col:'var(--sell)',  msg:'smsg-sell'},
+  breakout: {badge:'b-breakout',  cls:'s-breakout',  icon:'🚀', title:'突破確認！考慮補回',      col:'var(--blue)',  msg:'smsg-breakout'},
+  breakdown:{badge:'b-breakdown', cls:'s-breakdown', icon:'💥', title:'跌破箱底！立即停損',     col:'var(--red)',   msg:'smsg-breakdown'},
+  hold:     {badge:'b-hold',      cls:'s-hold',      icon:'⏳', title:'箱內整理，持倉觀察',     col:'var(--hold)',  msg:'smsg-hold'},
+  none:     {badge:'b-none',      cls:'',            icon:'📊', title:'未輸入現價',            col:'var(--text3)', msg:'smsg-none'},
+};
+const SL={buy:'買進',sell:'賣出',breakout:'突破',breakdown:'跌破',hold:'觀察',none:'—'};
+
+/* ── CHART ── */
+function buildChart(s,r){
+  const h=s.high,l=s.low,c=s.current;
+  const W=330,H=122,PT=23,PB=19,PL=48,PR=18;
+  const cH=H-PT-PB,cW=W-PL-PR;
+  const ext=(h-l)*0.28,mn=l-ext,mx=h+ext,pr=mx-mn;
+  const py=p=>PT+cH*(1-(p-mn)/pr);
+  const yH=py(h),yL=py(l),ySL=py(r.sellLo),yBH=py(r.buyHi),yBO=py(r.breakout),yM=py((h+l)/2);
+  let g=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">`;
+  g+=`<rect width="${W}" height="${H}" fill="transparent"/>`;
+  g+=`<rect x="${PL}" y="${yH}" width="${cW}" height="${ySL-yH}" fill="rgba(153,27,27,0.05)"/>`;
+  g+=`<rect x="${PL}" y="${yBH}" width="${cW}" height="${yL-yBH}" fill="rgba(22,101,52,0.06)"/>`;
+  g+=`<rect x="${PL}" y="${ySL}" width="${cW}" height="${yBH-ySL}" fill="rgba(80,90,110,0.022)"/>`;
+  g+=`<rect x="${PL}" y="${PT-5}" width="${cW}" height="${yH-PT+5}" fill="rgba(29,78,216,0.04)"/>`;
+  [h,l,r.sellLo,r.buyHi,r.breakout].forEach(p=>{
+    g+=`<line x1="${PL}" y1="${py(p)}" x2="${W-PR}" y2="${py(p)}" stroke="rgba(0,0,0,0.06)" stroke-width="1"/>`;
+  });
+  g+=`<rect x="${PL}" y="${yH}" width="${cW}" height="${yL-yH}" fill="none" stroke="rgba(37,99,235,0.35)" stroke-width="1.5" stroke-dasharray="5,3"/>`;
+  g+=`<line x1="${PL}" y1="${yM}" x2="${W-PR}" y2="${yM}" stroke="rgba(37,99,235,0.16)" stroke-width="1" stroke-dasharray="3,4"/>`;
+  g+=`<line x1="${PL}" y1="${yBO}" x2="${W-PR}" y2="${yBO}" stroke="rgba(29,78,216,0.48)" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+  const ls=`font-family:'Share Tech Mono',monospace;font-size:9.5px;dominant-baseline:middle`;
+  g+=`<text x="${PL-3}" y="${yH}" ${ls} fill="rgba(153,27,27,0.78)" text-anchor="end">${h}</text>`;
+  g+=`<text x="${PL-3}" y="${yL}" ${ls} fill="rgba(22,101,52,0.78)" text-anchor="end">${l}</text>`;
+  g+=`<text x="${PL-3}" y="${yBO}" ${ls} fill="rgba(29,78,216,0.65)" text-anchor="end">${r.breakout}</text>`;
+  g+=`<text x="${W-PR+3}" y="${(yH+ySL)/2}" ${ls} fill="rgba(153,27,27,0.58)" text-anchor="start" font-size="8.5">賣出</text>`;
+  g+=`<text x="${W-PR+3}" y="${(yBH+yL)/2}" ${ls} fill="rgba(22,101,52,0.58)" text-anchor="start" font-size="8.5">買進</text>`;
+  if(c&&c>0){
+    const yc=py(c), clr=SC[r.signal].col;
+    g+=`<line x1="${PL}" y1="${yc}" x2="${W-PR}" y2="${yc}" stroke="${clr}" stroke-width="2.5"/>`;
+    g+=`<polygon points="${PL},${yc} ${PL-9},${yc-5} ${PL-9},${yc+5}" fill="${clr}"/>`;
+    const lw=44,lx=PL+cW/2-lw/2;
+    g+=`<rect x="${lx}" y="${yc-10}" width="${lw}" height="20" rx="4" fill="${clr}" opacity="0.9"/>`;
+    g+=`<text x="${lx+lw/2}" y="${yc}" ${ls} fill="#fff" text-anchor="middle" font-size="10.5" font-weight="bold">${c}</text>`;
+  }
+  return g+`</svg>`;
+}
+
+/* ── COST ZERO HTML ── */
+function czeroHTML(s,r){
+  const hasInfo = s.shares && s.avgCost;
+  const cur = s.current || 0;
+  const doubleTarget = hasInfo ? +(s.avgCost * 2).toFixed(2) : null;
+  const gainPct = hasInfo && cur > 0 ? ((cur - s.avgCost) / s.avgCost * 100) : null;
+  const isReady = gainPct !== null && gainPct >= 100;
+
+  let progressHTML = '';
+  if(hasInfo && cur > 0){
+    const barWidth = Math.min(100, Math.max(0, gainPct));
+    const barColor = isReady ? 'var(--buy)' : gainPct >= 70 ? 'var(--gold)' : 'var(--accent)';
+    const gapToDouble = doubleTarget - cur;
+    progressHTML = `
+    <div class="cz-progress">
+      <div class="czp-row">
+        <span class="czp-label">翻倍進度</span>
+        <span class="czp-pct" style="color:${barColor}">${gainPct>=0?'+':''}${gainPct.toFixed(1)}% ／ 目標 +100%</span>
+      </div>
+      <div class="czp-track">
+        <div class="czp-fill" style="width:${barWidth}%;background:${barColor}"></div>
+        <div class="czp-mark100"></div>
+      </div>
+      <div class="czp-row" style="margin-top:8px">
+        <span class="czp-sub">成本均價 ${s.avgCost} 元</span>
+        <span class="czp-sub">翻倍目標 <strong style="color:var(--gold)">${doubleTarget}</strong> 元</span>
+      </div>
+      ${!isReady
+        ? `<div class="czp-warn">⏳ 距翻倍目標還差 <strong>${gapToDouble.toFixed(2)}</strong> 元（+${(gapToDouble/s.avgCost*100).toFixed(1)}%），獲益率達 +100% 後再執行成本歸零效益最大</div>`
+        : `<div class="czp-ready">🎉 已達翻倍！賣出約一半持股即可完整回收成本，剩餘股數全為純利潤</div>`
+      }
+    </div>`;
+  }
+
+  const readyBadge = isReady ? '<div class="czero-ready-badge">✅ 可執行</div>' : (hasInfo && cur > 0 ? '<div class="czero-wait-badge">⏳ 待翻倍</div>' : '');
+
+  return `
+  <div class="czero" id="cz-${s.id}">
+    <div class="czero-hdr" onclick="toggleCZ('${s.id}')">
+      <div class="czero-icon">💰</div>
+      <div class="czero-title">成本歸零計算器</div>
+      ${readyBadge}
+      <div class="czero-arrow">▼</div>
+    </div>
+    <div class="czero-body">
+      ${progressHTML}
+      <div class="cz-divider"></div>
+      <div class="cz-row">
+        <div class="cz-field"><div class="cz-label">持有股數</div>
+          <input class="cz-input" type="number" id="cz-shares-${s.id}" placeholder="如 700" inputmode="decimal" value="${s.shares||''}">
+        </div>
+        <div class="cz-field"><div class="cz-label">成本均價</div>
+          <input class="cz-input" type="number" id="cz-avg-${s.id}" placeholder="如 231.4" inputmode="decimal" step="0.1" value="${s.avgCost||''}">
+        </div>
+      </div>
+      <div class="cz-row">
+        <div class="cz-field"><div class="cz-label">目標賣出價（建議 ≥ 成本×2）</div>
+          <input class="cz-input" type="number" id="cz-tp-${s.id}" placeholder="${doubleTarget||'翻倍價格'}" inputmode="decimal" step="0.1" value="${s.targetPrice||''}">
+        </div>
+        <div class="cz-field"><div class="cz-label">移動停利 %</div>
+          <input class="cz-input" type="number" id="cz-trail-${s.id}" placeholder="如 8" inputmode="decimal" step="0.5" value="${s.trailPct||'8'}">
+        </div>
+      </div>
+      <button class="cz-calc${isReady?'':' cz-calc-dim'}" onclick="calcCZ('${s.id}')">
+        ${isReady ? '✅ 計算成本歸零方案' : '📊 試算（建議翻倍後執行）'}
+      </button>
+      <div class="cz-result" id="czr-${s.id}"></div>
+    </div>
+  </div>`;
+}
+
+/* ── MOVING STOP HTML ── */
+function mstopHTML(s){
+  return `
+  <div class="mstop" id="ms-${s.id}">
+    <div class="mstop-hdr" onclick="toggleMS('${s.id}')">
+      <div class="mstop-icon">🛡️</div>
+      <div class="mstop-title">移動停利計算</div>
+      <div class="mstop-arrow">▼</div>
+    </div>
+    <div class="mstop-body">
+      <div class="ms-row">
+        <div class="ms-field"><div class="ms-label">目前最高點</div>
+          <input class="ms-input" type="number" id="ms-hi-${s.id}" placeholder="如 290" inputmode="decimal" step="0.1" value="${s.current||''}">
+        </div>
+        <div class="ms-field"><div class="ms-label">停利幅度 %</div>
+          <input class="ms-input" type="number" id="ms-pct-${s.id}" placeholder="8" inputmode="decimal" step="0.5" value="8">
+        </div>
+        <button class="ms-calc" onclick="calcMS('${s.id}')">計算</button>
+      </div>
+      <div class="ms-result" id="msr-${s.id}"></div>
+    </div>
+  </div>`;
+}
+
+/* ── RENDER ── */
+function render(){
+  const list=document.getElementById('slist');
+  const empty=document.getElementById('empty');
+  Array.from(list.querySelectorAll('.card')).forEach(e=>e.remove());
+
+  let sorted=[...stocks];
+  if(sortMode==='signal') sorted.sort((a,b)=>(SORD[calc(a).signal]??5)-(SORD[calc(b).signal]??5));
+  else if(sortMode==='code') sorted.sort((a,b)=>a.code.localeCompare(b.code));
+  else if(sortMode==='range') sorted.sort((a,b)=>(b.high-b.low)/b.low-(a.high-a.low)/a.low);
+  else if(sortMode==='pos'){
+    sorted.sort((a,b)=>{
+      const pa=calc(a).pos!==null?+calc(a).pos:999;
+      const pb=calc(b).pos!==null?+calc(b).pos:999;
+      return pa-pb;
+    });
+  }
+
+  if(!sorted.length){empty.style.display='block';updateSummary();updateCount();return;}
+  empty.style.display='none';
+
+  sorted.forEach(s=>{
+    const r=calc(s);
+    const sc=SC[r.signal];
+    const card=document.createElement('div');
+    card.className=`card ${sc.cls}`;
+    card.dataset.id=s.id;
+
+    const pp=r.pos!==null?+r.pos:null;
+    const cp=pp!==null?Math.max(2,Math.min(97,pp)):null;
+    const bc=r.signal==='buy'?'var(--buy)':r.signal==='sell'||r.signal==='breakdown'?'var(--sell)':r.signal==='breakout'?'var(--blue)':'var(--accent)';
+
+    let posHTML='';
+    if(pp!==null){
+      posHTML=`<div class="pos-wrap">
+        <div class="pos-track">
+          <div class="pos-fill" style="width:${cp}%;background:${bc}"></div>
+          <div class="pos-dot" style="left:${cp}%;background:${bc}"></div>
+        </div>
+        <div class="pos-lbs">
+          <span class="pos-l">箱底 ${s.low}</span>
+          <span class="pos-p">${pp}%</span>
+          <span class="pos-l">箱頂 ${s.high}</span>
+        </div>
+      </div>`;
+    }
+
+    let sigSub='輸入現價以判斷操作訊號';
+    if(r.signal==='buy')       sigSub=`現價 ${s.current} 在買進區（${r.buyLo}～${r.buyHi}），靠近支撐`;
+    else if(r.signal==='sell') sigSub=`現價 ${s.current} 在賣出區（${r.sellLo}～${r.sellHi}），靠近壓力`;
+    else if(r.signal==='breakout') sigSub=`現價 ${s.current} 突破箱頂 ${r.breakout}，可考慮補回持股`;
+    else if(r.signal==='breakdown') sigSub=`現價 ${s.current} 已跌破箱底 ${r.breakdown}，嚴格停損出場`;
+    else if(r.signal==='hold') sigSub=`現價 ${s.current} 在箱型（${s.low}～${s.high}）內，等待訊號`;
+
+    card.innerHTML=`
+      <div class="card-hdr" onclick="toggleCard('${s.id}')">
+        <div class="c-code">${s.code}</div>
+        <div class="c-name">${s.name}</div>
+        ${s.current?`<div class="c-price" style="color:${sc.col}">${s.current}</div>`:''}
+        <div class="c-badge ${sc.badge}">${SL[r.signal]}</div>
+        <div class="c-arrow">▼</div>
+      </div>
+
+      <div class="card-quick">
+        <div class="qa-price-wrap">
+          <input class="qa-price" type="number" inputmode="decimal" step="0.1"
+            placeholder="${s.current||'更新現價'}" value="${s.current||''}"
+            id="qi-${s.id}" onkeydown="if(event.key==='Enter')updatePrice('${s.id}')">
+          <button class="qa-ok" onclick="updatePrice('${s.id}')">更新</button>
+        </div>
+        <button class="qa-edit" onclick="openEdit('${s.id}')" title="編輯">✏️</button>
+        <button class="qa-del" onclick="confirmDel('${s.id}')" title="刪除">🗑️</button>
+      </div>
+
+      ${posHTML}
+
+      <div class="card-detail">
+        <div class="det-div"></div>
+        <div class="chart-pad"><div class="chart-box">${buildChart(s,r)}</div></div>
+        <div class="stats">
+          <div class="chip"><div class="chip-v">${r.range}%</div><div class="chip-l">箱型振幅</div></div>
+          <div class="chip"><div class="chip-v">${r.mid}</div><div class="chip-l">箱型中線</div></div>
+          <div class="chip"><div class="chip-v" style="color:${pp!==null?bc:'var(--text3)'}">${pp!==null?pp+'%':'—'}</div><div class="chip-l">箱內位置</div></div>
+        </div>
+        <div class="lvgrid">
+          <div class="lvi"><span class="lvi-l">🚀 突破確認</span><span class="lvi-v vout">${r.breakout}</span></div>
+          <div class="lvi"><span class="lvi-l">🔴 賣出下限</span><span class="lvi-v vsell">${r.sellLo}</span></div>
+          <div class="lvi"><span class="lvi-l">🔴 賣出上限</span><span class="lvi-v vsell">${r.sellHi}</span></div>
+          <div class="lvi"><span class="lvi-l">✅ 買進上限</span><span class="lvi-v vbuy">${r.buyHi}</span></div>
+          <div class="lvi"><span class="lvi-l">✅ 買進下限</span><span class="lvi-v vbuy">${r.buyLo}</span></div>
+          <div class="lvi"><span class="lvi-l">💥 停損點</span><span class="lvi-v vdown">${r.breakdown}</span></div>
+        </div>
+        <div class="smsg ${sc.msg}">
+          <div class="smsg-icon">${sc.icon}</div>
+          <div><div class="smsg-title">${sc.title}</div><div class="smsg-sub">${sigSub}</div></div>
+        </div>
+        ${czeroHTML(s,r)}
+        ${mstopHTML(s)}
+      </div>`;
+    list.appendChild(card);
+  });
+  updateSummary();updateCount();
+}
+
+/* ── TOGGLE CARD ── */
+function toggleCard(id){
+  const c=document.querySelector(`.card[data-id="${id}"]`);
+  if(c) c.classList.toggle('open');
+}
+function toggleCZ(id){
+  const el=document.getElementById('cz-'+id);
+  if(el) el.classList.toggle('open');
+}
+function toggleMS(id){
+  const el=document.getElementById('ms-'+id);
+  if(el) el.classList.toggle('open');
+}
+
+/* ── COST ZERO CALC ── */
+function calcCZ(id){
+  const s=stocks.find(s=>s.id===id);
+  if(!s)return;
+  const shares=parseFloat(document.getElementById('cz-shares-'+id).value);
+  const avg=parseFloat(document.getElementById('cz-avg-'+id).value);
+  const tp=parseFloat(document.getElementById('cz-tp-'+id).value);
+  const trail=parseFloat(document.getElementById('cz-trail-'+id).value)||8;
+  if(isNaN(shares)||isNaN(avg)||isNaN(tp)||tp<=0){showToast('❌ 請填寫股數、成本均價及目標賣出價');return;}
+
+  s.shares=shares; s.avgCost=avg; s.targetPrice=tp; s.trailPct=trail;
+  save();
+
+  const totalCost = shares * avg;
+  const doubleTarget = avg * 2;
+  const gainPct = (tp - avg) / avg * 100;
+  const isReady = gainPct >= 100;
+
+  // 核心計算：翻倍時只需賣出一半即可回收成本
+  // 但使用者輸入的目標價可能不是精確翻倍，所以仍用公式計算
+  const sellShares = Math.ceil(totalCost / tp);
+  const keepShares = Math.max(0, shares - sellShares);
+  const sellProceeds = sellShares * tp;
+  const extraProfit = sellProceeds - totalCost;
+  const stopLoss = (tp * (1 - trail/100)).toFixed(2);
+  const keepValue = keepShares * tp;
+  const keepFutureNote = keepValue > 0 ? keepValue.toLocaleString() : '0';
+  const sellPct = (sellShares / shares * 100).toFixed(1);
+  const keepPct = (keepShares / shares * 100).toFixed(1);
+
+  // 若目標價未達翻倍，計算翻倍後的最佳方案作為對比
+  const idealSellShares = Math.ceil(totalCost / doubleTarget);
+  const idealKeep = Math.max(0, shares - idealSellShares);
+
+  const res=document.getElementById('czr-'+id);
+  res.className='cz-result show';
+
+  const notReadyWarning = !isReady ? `
+    <div class="cz-warn-box">
+      ⚠️ 目標賣出價 ${tp} 元尚未達到翻倍（${doubleTarget.toFixed(2)} 元）<br>
+      此時賣出 ${sellShares} 股雖可回收成本，但剩餘 ${keepShares} 股（${keepPct}%）偏少，股數利用效益未最大化<br>
+      <strong>建議等待股價達到 ${doubleTarget.toFixed(2)} 元後再執行</strong>
+    </div>` : '';
+
+  const idealNote = !isReady ? `
+    <div class="cz-ideal">
+      📐 翻倍後最佳方案：賣出 <strong>${idealSellShares} 股（${(idealSellShares/shares*100).toFixed(1)}%）</strong>，續抱 <strong>${idealKeep} 股（${(idealKeep/shares*100).toFixed(1)}%）</strong>
+    </div>` : '';
+
+  res.innerHTML=`
+    <div class="cz-res-hdr" style="background:${isReady?'var(--buy)':'var(--gold)'}">
+      ${isReady?'✅ 成本歸零方案（翻倍達標）':'📊 試算結果（未達翻倍標準）'}
+    </div>
+    ${notReadyWarning}
+    <div class="cz-res-grid">
+      <div class="cz-res-cell"><div class="cz-res-label">總成本</div><div class="cz-res-val">${totalCost.toLocaleString()}</div></div>
+      <div class="cz-res-cell"><div class="cz-res-label">目標賣出價</div><div class="cz-res-val" style="color:${isReady?'var(--buy)':'var(--gold)'}">${tp} 元</div></div>
+      <div class="cz-res-cell"><div class="cz-res-label">需賣出股數</div><div class="cz-res-val big" style="color:var(--sell)">${sellShares} 股 (${sellPct}%)</div></div>
+      <div class="cz-res-cell"><div class="cz-res-label">免費續抱股數</div><div class="cz-res-val big" style="color:var(--buy)">${keepShares} 股 (${keepPct}%)</div></div>
+      <div class="cz-res-cell"><div class="cz-res-label">賣出回收金額</div><div class="cz-res-val">${sellProceeds.toLocaleString()}</div></div>
+      <div class="cz-res-cell"><div class="cz-res-label">回收後額外獲利</div><div class="cz-res-val" style="color:${extraProfit>=0?'var(--buy)':'var(--sell)'}">${extraProfit>=0?'+':''}${extraProfit.toFixed(0)}</div></div>
+    </div>
+    <div class="cz-note">
+      ${isReady
+        ? `🎯 賣出 <strong>${sellShares} 股（${sellPct}%）</strong>@ ${tp} 元，完整回收成本 ${totalCost.toLocaleString()} 元${extraProfit>0?'，額外多賺 <strong>'+extraProfit.toFixed(0)+'</strong> 元':''}<br>
+           💎 剩餘 <strong>${keepShares} 股（${keepPct}%）</strong>零成本持有，市值約 ${keepFutureNote} 元，全為純利潤<br>
+           🛡️ 移動停利線：<strong>${stopLoss}</strong> 元（目標價 × ${100-trail}%），每創新高即上調`
+        : `📊 賣出 <strong>${sellShares} 股</strong>可回收成本，但剩餘股數效益不如翻倍後執行<br>
+           🛡️ 若執行，移動停利線設為：<strong>${stopLoss}</strong> 元`
+      }
+    </div>
+    ${idealNote}`;
+}
+
+/* ── MOVING STOP CALC ── */
+function calcMS(id){
+  const hi=parseFloat(document.getElementById('ms-hi-'+id).value);
+  const pct=parseFloat(document.getElementById('ms-pct-'+id).value)||8;
+  if(isNaN(hi)||hi<=0){showToast('❌ 請輸入目前最高點');return;}
+  const stop=(hi*(1-pct/100)).toFixed(2);
+  const res=document.getElementById('msr-'+id);
+  res.className='ms-result show';
+  res.innerHTML=`
+    <div class="ms-res-title">📍 移動停利線</div>
+    <div class="ms-res-val">${stop} 元</div>
+    <div class="ms-res-note">
+      最高點 ${hi} × （1 − ${pct}%）= <strong>${stop}</strong> 元<br>
+      股價跌破此價位即出場，每創新高就重新計算上調
+    </div>`;
+}
+
+/* ── SUMMARY / COUNT ── */
+function updateSummary(){
+  const c={buy:0,sell:0,breakout:0,hold:0};
+  stocks.forEach(s=>{
+    const sig=calc(s).signal;
+    if(sig==='buy')c.buy++;
+    else if(sig==='sell')c.sell++;
+    else if(sig==='breakout')c.breakout++;
+    else c.hold++;
+  });
+  document.getElementById('s-buy').textContent=c.buy;
+  document.getElementById('s-sell').textContent=c.sell;
+  document.getElementById('s-break').textContent=c.breakout;
+  document.getElementById('s-hold').textContent=c.hold;
+}
+function updateCount(){document.getElementById('hdr-count').textContent=stocks.length+' 檔';}
+
+/* ── PRICE UPDATE ── */
+function updatePrice(id){
+  const inp=document.getElementById('qi-'+id);
+  if(!inp)return;
+  const v=parseFloat(inp.value);
+  const s=stocks.find(s=>s.id===id);
+  if(s&&!isNaN(v)&&v>0){
+    s.current=v;save();render();
+    setTimeout(()=>{
+      const c=document.querySelector(`.card[data-id="${id}"]`);
+      if(c)c.classList.add('open');
+    },60);
+    showToast(`📈 ${s.name} 更新為 ${v}`);
+  }
+}
+
+/* ── MODAL ── */
+let editId=null;
+function openAdd(){
+  editId=null;
+  document.getElementById('m-title').textContent='新增股票';
+  document.getElementById('m-save-btn').textContent='加入觀察清單';
+  ['m-code','m-name','m-high','m-low','m-cur'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('modal-ov').classList.add('open');
+  setTimeout(()=>document.getElementById('m-code').focus(),300);
+}
+function openEdit(id){
+  const s=stocks.find(s=>s.id===id);
+  if(!s)return;
+  editId=id;
+  document.getElementById('m-title').textContent='編輯股票';
+  document.getElementById('m-save-btn').textContent='儲存修改';
+  document.getElementById('m-code').value=s.code;
+  document.getElementById('m-name').value=s.name;
+  document.getElementById('m-high').value=s.high;
+  document.getElementById('m-low').value=s.low;
+  document.getElementById('m-cur').value=s.current||'';
+  document.getElementById('modal-ov').classList.add('open');
+}
+function closeModal(){document.getElementById('modal-ov').classList.remove('open');}
+function ovClick(e){if(e.target===document.getElementById('modal-ov'))closeModal();}
+
+function saveStock(){
+  const code=document.getElementById('m-code').value.trim();
+  const name=document.getElementById('m-name').value.trim();
+  const high=parseFloat(document.getElementById('m-high').value);
+  const low=parseFloat(document.getElementById('m-low').value);
+  const cur=parseFloat(document.getElementById('m-cur').value);
+  if(!code){showToast('❌ 請輸入股票代碼');return;}
+  if(!name){showToast('❌ 請輸入股票名稱');return;}
+  if(isNaN(high)||isNaN(low)||high<=low||low<=0){showToast('❌ 箱頂必須大於箱底');return;}
+  if(editId){
+    const s=stocks.find(s=>s.id===editId);
+    if(s){s.code=code;s.name=name;s.high=high;s.low=low;s.current=isNaN(cur)?null:cur;}
+    showToast(`✅ ${name} 已更新`);
+  } else {
+    stocks.push({id:Date.now().toString(),code,name,high,low,current:isNaN(cur)?null:cur});
+    showToast(`✅ 已加入 ${name}（${code}）`);
+  }
+  save();render();closeModal();
+}
+
+/* ── CONFIRM DELETE ── */
+let pendingDel=null;
+function confirmDel(id){
+  const s=stocks.find(s=>s.id===id);
+  if(!s)return;
+  pendingDel=id;
+  document.getElementById('conf-sub').innerHTML=`確定要移除觀察清單中的<br><strong>${s.name}（${s.code}）</strong> 嗎？`;
+  document.getElementById('conf-ok').onclick=doDelete;
+  document.getElementById('conf-ov').classList.add('open');
+}
+function closeConf(){document.getElementById('conf-ov').classList.remove('open');pendingDel=null;}
+function doDelete(){
+  const s=stocks.find(s=>s.id===pendingDel);
+  if(s){stocks=stocks.filter(s=>s.id!==pendingDel);save();render();showToast(`🗑️ 已移除 ${s.name}`);}
+  closeConf();
+}
+
+/* ── SORT / SAVE / VIEW / TOAST ── */
+function setSort(mode){
+  sortMode=mode;
+  document.querySelectorAll('.sb').forEach(b=>b.classList.toggle('active',b.dataset.s===mode));
+  render();
+}
+function save(){localStorage.setItem('msr_v4',JSON.stringify(stocks));}
+function switchView(name){
+  ['main','info'].forEach(v=>{
+    document.getElementById('view-'+v).classList.toggle('active',v===name);
+    document.getElementById('nav-'+v).classList.toggle('active',v===name);
+  });
+}
+function showToast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2400);
+}
+
+/* ── KEYBOARD ── */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.getElementById('modal-ov').classList.contains('open'))saveStock();
+  if(e.key==='Escape'){closeModal();closeConf();}
+});
+
+/* ── INIT ── */
+if(!stocks.length){
+  stocks=[
+    {id:'1',code:'1717',name:'長興',high:88.8,low:70.8,current:83,shares:1500,avgCost:80.28},
+    {id:'2',code:'6239',name:'力成',high:295,low:234,current:283,shares:700,avgCost:231.4},
+  ];
+  save();
+}
+render();
+</script>
+</body>
+</html>
